@@ -1,0 +1,58 @@
+
+===== BASIC INFORMATION =====
+Client: MT_329
+Start date: 2011-01-01 00:15:00
+End date: 2015-01-01 00:00:00
+Total readings: 140256
+Missing values: 0
+Zero readings: 0
+
+===== STATISTICAL ANALYSIS =====
+Mean: 212.73
+Median: 228.74
+Standard deviation: 57.48
+Minimum: 1.59
+Maximum: 376.18
+Coefficient of variation: 27.02 %
+
+===== HOURLY AVERAGE =====
+0     148.75
+1     137.88
+2     134.36
+3     133.05
+4     130.79
+5     128.24
+6     174.58
+7     219.35
+8     223.57
+9     242.68
+10    249.48
+11    251.61
+12    250.07
+13    244.59
+14    239.73
+15    246.16
+16    249.04
+17    258.30
+18    255.76
+19    261.01
+20    262.95
+21    250.37
+22    228.88
+23    184.30
+
+===== WEEKDAY AVERAGE =====
+Monday       210.62
+Tuesday      211.68
+Wednesday    211.55
+Thursday     212.60
+Friday       214.63
+Saturday     216.03
+Sunday       212.00
+
+===== DAILY SUMMARY =====
+Average daily consumption: 212.65
+Daily standard deviation: 22.25
+Daily 95th percentile: 250.48
+
+Analysis completed successfully!
