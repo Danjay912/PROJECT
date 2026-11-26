@@ -1,0 +1,2 @@
+model,forecast_windows,observations,MAE,RMSE
+Seasonal Naive,30,720,35.23647689819336,51.87431993153621

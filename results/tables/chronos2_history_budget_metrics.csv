@@ -1,0 +1,4 @@
+model,history_budget,context_hours,forecast_windows,observations,MAE,RMSE
+Chronos-2 Frozen,1_week,168,30,720,28.384824752807617,42.241579920958806
+Chronos-2 Frozen,2_weeks,336,30,720,28.372791290283203,41.822743163297226
+Chronos-2 Frozen,4_weeks,672,30,720,27.93358039855957,41.077921440632956
