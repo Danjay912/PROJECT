@@ -1,0 +1,2 @@
+model,forecast_windows,observations,MAE,RMSE
+Gradient Boosting,30,720,45.71202381476199,64.48766077764407
