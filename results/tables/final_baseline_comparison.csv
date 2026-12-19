@@ -1,0 +1,3 @@
+model,forecast_windows,observations,MAE,RMSE
+Seasonal Naive,30,720,34.142442810457496,47.7466325195297
+Gradient Boosting,30,720,40.34784277849951,54.76916135128548
