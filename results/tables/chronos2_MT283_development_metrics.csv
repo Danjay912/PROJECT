@@ -1,0 +1,2 @@
+client,model,context_hours,forecast_horizon,forecast_windows,observations,MAE,RMSE
+MT_283,Chronos-2 Frozen,672,24,30,720,27.999364852905273,43.68309756296264
