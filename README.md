@@ -11,6 +11,7 @@ The experiments compare frozen Chronos-2 forecasts with seasonal-naive and gradi
 - `notebooks/` - exploratory and experiment scripts
 - `results/` - figures and generated result tables
 - `src/forecasting/` - shared configuration, data-loading, metrics, and validation utilities
+- `scripts/` - canonical parameterized experiment runners
 - `tests/` - focused tests for shared utilities
 
 The scripts in `notebooks/` are ordinary Python scripts rather than Jupyter notebooks. Run them from the repository root.
@@ -32,5 +33,16 @@ The project expects the UCI source data at `data/raw/LD2011_2014.txt` and prepar
 ```powershell
 python -m unittest discover -s tests -v
 ```
+
+## Canonical baseline runner
+
+Run the baseline models for all configured clients:
+
+```powershell
+python scripts/run_baselines.py development
+python scripts/run_baselines.py final
+```
+
+The runner writes canonical prediction and metrics CSVs to `results/tables/`. Use `--windows` for a smoke run and `--max-clients` to limit the clients processed.
 
 The existing scripts are experimental and have evolved independently. Prefer the shared utilities in `src/forecasting/` for new work, and treat `notebooks/29b_*`, `29c_*`, `29d_*`, `31_*`, `32_*`, `37_*`, and `38_*` as audit/diagnostic tools rather than the canonical model pipeline.

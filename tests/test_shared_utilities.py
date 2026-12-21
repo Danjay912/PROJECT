@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from src.forecasting.config import ExperimentConfig
+from src.forecasting.data import experiment_ranges
 from src.forecasting.metrics import forecast_metrics
 from src.forecasting.validation import validate_aligned_actuals
 
@@ -60,6 +61,19 @@ class SharedUtilitiesTests(unittest.TestCase):
 
         self.assertEqual(config.clients, ("MT_329",))
         self.assertEqual(config.prediction_length, 24)
+
+    def test_experiment_ranges(self):
+        ranges = experiment_ranges(
+            observation_count=3000,
+            training_split=0.8,
+            prediction_length=24,
+            development_windows=2,
+            final_test_windows=2,
+        )
+
+        self.assertEqual(ranges["split_index"], 2400)
+        self.assertEqual(ranges["final_start"], 2448)
+        self.assertEqual(ranges["final_end"], 2496)
 
 
 if __name__ == "__main__":
