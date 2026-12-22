@@ -52,7 +52,7 @@ def create_residual_records(actual, lower, prediction, upper, timestamps):
     records = []
 
     for index, timestamp in enumerate(timestamps):
-        horizon = index + 1
+        horizon = (index % 24) + 1
         records.append({
             "timestamp": pd.Timestamp(timestamp),
             "horizon": horizon,

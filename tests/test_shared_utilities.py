@@ -1,6 +1,8 @@
 import tempfile
 import unittest
 import importlib.util
+import contextlib
+import io
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
@@ -12,6 +14,7 @@ from src.forecasting.data import experiment_ranges
 from src.forecasting.metrics import forecast_metrics
 from src.forecasting.validation import validate_aligned_actuals
 from src.forecasting.validation import validate_prediction_completeness
+from scripts.prepare_data import prepare_selected_clients
 from src.forecasting.adapters import (
     ResidualBuffer,
     create_residual_records,
@@ -49,13 +52,14 @@ class SharedUtilitiesTests(unittest.TestCase):
             }
         )
 
-        with self.assertRaisesRegex(ValueError, "actual_second"):
-            validate_aligned_actuals(
-                frame,
-                ["actual_chronos", "actual_first", "actual_second"],
-                "actual_chronos",
-                "TEST",
-            )
+        with contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(ValueError, "actual_second"):
+                validate_aligned_actuals(
+                    frame,
+                    ["actual_chronos", "actual_first", "actual_second"],
+                    "actual_chronos",
+                    "TEST",
+                )
 
     def test_prediction_completeness_accepts_complete_windows(self):
         frame = pd.DataFrame({
@@ -107,6 +111,26 @@ class SharedUtilitiesTests(unittest.TestCase):
 
         self.assertEqual(config.clients, ("MT_329",))
         self.assertEqual(config.prediction_length, 24)
+
+    def test_prepare_selected_clients_smoke_with_repository_data(self):
+        root = Path(__file__).resolve().parents[1]
+        raw = root / "data" / "raw" / "LD2011_2014.txt"
+        if not raw.exists():
+            self.skipTest("raw dataset not present")
+
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            summary = prepare_selected_clients(
+                raw,
+                directory / "processed",
+                directory / "summary.csv",
+                root / "config" / "selected_clients.json",
+            )
+            self.assertEqual(len(summary), 6)
+            self.assertEqual(
+                len(list((directory / "processed").glob("*_hourly.csv"))),
+                6,
+            )
 
     def test_experiment_ranges(self):
         ranges = experiment_ranges(
@@ -167,6 +191,20 @@ class SharedUtilitiesTests(unittest.TestCase):
 
         self.assertEqual([record["residual"] for record in records], [2.0, 2.0])
         self.assertEqual([record["horizon"] for record in records], [1, 2])
+
+    def test_residual_records_reset_horizon_for_each_24_hour_window(self):
+        timestamps = pd.date_range("2020-01-01", periods=48, freq="h")
+        records = create_residual_records(
+            actual=np.arange(48),
+            lower=np.zeros(48),
+            prediction=np.zeros(48),
+            upper=np.ones(48),
+            timestamps=timestamps,
+        )
+
+        horizons = [record["horizon"] for record in records]
+        self.assertEqual(horizons[:24], list(range(1, 25)))
+        self.assertEqual(horizons[24:], list(range(1, 25)))
 
     def test_ridge_and_horizon_bias_adapter_helpers(self):
         records = [

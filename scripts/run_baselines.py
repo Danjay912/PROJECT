@@ -16,10 +16,15 @@ from src.forecasting.config import ExperimentConfig
 from src.forecasting.data import experiment_ranges, load_hourly_client
 from src.forecasting.metrics import forecast_metrics
 
-def run_baselines(phase: str, clients: tuple[str, ...], windows: int | None = None):
+def run_baselines(
+    phase: str,
+    clients: tuple[str, ...],
+    windows: int | None = None,
+    output_dir: Path | None = None,
+):
     config = ExperimentConfig.load(PROJECT_ROOT / "config" / "selected_clients.json")
     data_dir = PROJECT_ROOT / "data" / "processed"
-    results_dir = PROJECT_ROOT / "results" / "tables"
+    results_dir = output_dir or PROJECT_ROOT / ".generated_baselines"
     results_dir.mkdir(parents=True, exist_ok=True)
 
     phase_windows = (
@@ -159,6 +164,11 @@ def main():
     parser.add_argument("phase", choices=("development", "final"))
     parser.add_argument("--windows", type=int)
     parser.add_argument("--max-clients", type=int)
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=PROJECT_ROOT / ".generated_baselines",
+    )
     args = parser.parse_args()
 
     config = ExperimentConfig.load(PROJECT_ROOT / "config" / "selected_clients.json")
@@ -166,7 +176,7 @@ def main():
     if args.max_clients is not None:
         clients = clients[:args.max_clients]
 
-    run_baselines(args.phase, clients, args.windows)
+    run_baselines(args.phase, clients, args.windows, args.output_dir)
 
 
 if __name__ == "__main__":

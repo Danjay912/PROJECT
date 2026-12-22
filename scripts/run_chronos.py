@@ -138,7 +138,7 @@ def main():
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=PROJECT_ROOT / "results" / "tables",
+        default=PROJECT_ROOT / ".generated_chronos",
     )
     parser.add_argument("--device-map", default="cpu")
     args = parser.parse_args()

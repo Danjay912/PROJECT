@@ -25,7 +25,7 @@ TABLES = (
 OUTPUT_TABLES = (
     Path(os.environ["FORECAST_OUTPUT_TABLES"])
     if "FORECAST_OUTPUT_TABLES" in os.environ
-    else TABLES
+    else PROJECT_ROOT / ".generated_bootstrap"
 )
 OUTPUT_TABLES.mkdir(parents=True, exist_ok=True)
 

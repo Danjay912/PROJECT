@@ -528,6 +528,34 @@ Shared Ridge and horizon-bias helper tests pass. A canonical adapter runner is t
 
 An isolated MT_329 adapter runner was attempted using the exact script-19 source families (`chronos_historical_residuals.csv`, `chronos_test_forecasts_for_adapter.csv`, and `chronos_final_test_forecasts.csv`). It did not reproduce established Ridge or horizon-bias corrected predictions: window 1 Ridge estimated residual differed and the overall corrected-prediction maximum differences were substantial. Preserving stored `residual` columns did not resolve it. The runner was removed rather than presented as canonical. This discrepancy requires side-by-side debugging of feature DataFrames, residual history selection/tail semantics, and Ridge fit behavior before adapter consolidation.
 
+The adapter discrepancy was resolved as a shared residual-record horizon bug: the shared builder assigned horizons continuously (49, 50, …) for arrays spanning multiple 24-hour windows instead of resetting to 1–24. Original 28/35 code creates records per 24-hour window, and script 19 feature DataFrames derive horizons from each current/training frame. After resetting horizons modulo 24, an isolated `scripts/run_adapters.py` MT_329 audit reproduced the established:
+
+- Ridge timestamps exactly
+- Ridge corrected predictions within approximately 2.27e-13
+- Ridge estimated residual within approximately 8.39e-14
+- Horizon-bias corrected predictions exactly
+- Horizon-bias estimated residual exactly
+
+The adapter runner remains MT_329-only and uses existing research inputs with isolated output. It is not a claim of coverage for the remaining five clients.
+
+### Remaining-client adapter coverage boundary
+
+The remaining five clients have combined/per-client Chronos final predictions and combined/per-client development adapter predictions, plus remaining-client final adapter outputs. However, no obvious per-client historical residual-source table is available for the canonical 28/35 residual-history initialization; `chronos_historical_residuals.csv` is not client-labelled and appears to be an MT_329 historical residual source. Script 35 generates initial 28-day residual histories through Chronos for each client and does not appear to consume a separate all-client historical residual table.
+
+Therefore, an isolated remaining-client adapter audit would require Chronos reruns or provenance reconstruction, not just existing result-file reuse. That is outside the current low-risk audit step and should not claim equivalence until run in isolated output.
+
+### Output safety
+
+Canonical baseline and Chronos runners default to `.generated_baselines/` and `.generated_chronos/`. Script 39 now defaults to `.generated_bootstrap/` instead of overwriting `results/tables/`. Temporary/generated directories are ignored by Git.
+
+### Data preparation runner
+
+`scripts/prepare_data.py` is a canonical, isolated-capable replacement for the 24-script preparation logic. An isolated run produced 35,063 hourly observations for each of the six configured clients and reproduced existing processed CSV values exactly (0.0 maximum difference). An 18-test suite includes a repository-data smoke test and passed.
+
+### Documentation update
+
+README.md was expanded to cover the research objective, dataset and client set, 24-hour/30+30 window protocol, five models, adapter no-leakage rule, Windows setup, canonical runners, bootstrap interpretation, result locations, and the MT_329 baseline discrepancy. The setup code block was corrected so a new researcher can copy and execute it.
+
 ### Isolated bootstrap verification
 
 `39_paired_block_bootstrap.py` now supports `FORECAST_INPUT_TABLES` and `FORECAST_OUTPUT_TABLES`, allowing a full run to read established inputs and write to a separate directory. A full 10,000-repetition, seed-42 run was performed to an isolated temporary folder.
