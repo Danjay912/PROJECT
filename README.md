@@ -21,6 +21,8 @@ The scripts in `notebooks/` are ordinary Python scripts rather than Jupyter note
 Create an environment and install the project:
 
 ```powershell
+
+An alternative dependency list for environments that do not use editable installs is available in `requirements.txt`.powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e .
@@ -44,5 +46,26 @@ python scripts/run_baselines.py final
 ```
 
 The runner writes canonical prediction and metrics CSVs to `results/tables/`. Use `--windows` for a smoke run and `--max-clients` to limit the clients processed.
+
+## Canonical Chronos runner
+
+Run Chronos-2 for development or final-test windows:
+
+```powershell
+python scripts/run_chronos.py development --windows 1 --max-clients 1 --output-dir .tmp_chronos
+python scripts/run_chronos.py final --output-dir results/generated
+```
+
+Use `--device-map cpu` (the default) or another device value supported by the installed Chronos/Transformers environment.
+
+## Independent final metrics audit
+
+Recalculate final-test metrics without overwriting established research outputs:
+
+```powershell
+python scripts/evaluate_results.py --output-dir .tmp_evaluation
+```
+
+Use `--input-dir <path>` to audit prediction CSVs from another directory. The runner writes an independent recalculation CSV in the selected output directory.
 
 The existing scripts are experimental and have evolved independently. Prefer the shared utilities in `src/forecasting/` for new work, and treat `notebooks/29b_*`, `29c_*`, `29d_*`, `31_*`, `32_*`, `37_*`, and `38_*` as audit/diagnostic tools rather than the canonical model pipeline.

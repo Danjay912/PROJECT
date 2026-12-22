@@ -1,5 +1,6 @@
 
 import sys
+import os
 from pathlib import Path
 
 import numpy as np
@@ -9,13 +10,24 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.forecasting.validation import validate_aligned_actuals
+from src.forecasting.statistics import moving_block_resample
 
 
 # ============================================================
 # 1. PROJECT SETTINGS
 # ============================================================
 
-TABLES = PROJECT_ROOT / "results" / "tables"
+TABLES = (
+    Path(os.environ["FORECAST_INPUT_TABLES"])
+    if "FORECAST_INPUT_TABLES" in os.environ
+    else PROJECT_ROOT / "results" / "tables"
+)
+OUTPUT_TABLES = (
+    Path(os.environ["FORECAST_OUTPUT_TABLES"])
+    if "FORECAST_OUTPUT_TABLES" in os.environ
+    else TABLES
+)
+OUTPUT_TABLES.mkdir(parents=True, exist_ok=True)
 
 CLIENTS = [
     "MT_329",
@@ -39,8 +51,8 @@ PRIMARY_BLOCK_LENGTH = 3
 N_BOOTSTRAP = 10_000
 RANDOM_SEED = 42
 
-OUTPUT_CLIENT = TABLES / "paired_bootstrap_client_results.csv"
-OUTPUT_OVERALL = TABLES / "paired_bootstrap_overall_results.csv"
+OUTPUT_CLIENT = OUTPUT_TABLES / "paired_bootstrap_client_results.csv"
+OUTPUT_OVERALL = OUTPUT_TABLES / "paired_bootstrap_overall_results.csv"
 
 
 # ============================================================
@@ -340,29 +352,11 @@ def calculate_daily_errors(combined):
 # ============================================================
 
 def moving_block_bootstrap(values, block_length, rng):
-    values = np.asarray(values)
-    n = len(values)
-
-    blocks_needed = int(np.ceil(n / block_length))
-
-    starts = rng.integers(
-        low=0,
-        high=n,
-        size=blocks_needed,
+    return moving_block_resample(
+        np.asarray(values),
+        block_length,
+        rng,
     )
-
-    indices = []
-
-    for start in starts:
-        block = [
-            (start + offset) % n
-            for offset in range(block_length)
-        ]
-        indices.extend(block)
-
-    indices = indices[:n]
-
-    return values[indices]
 
 
 def bootstrap_confidence_interval(
